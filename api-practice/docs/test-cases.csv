@@ -1,0 +1,19 @@
+﻿Test Case ID,Module,Test Title,Preconditions,Test Data,Steps,Expected Result,Actual Result,Status,Bug ID
+HC-01,Health,Health check returns OK,API is up,-,GET /ping,200 OK,201 Created,Fail,BUG-05
+AUTH-01,Auth,Valid credentials return a token,-,admin / password123,POST /auth with valid username and password,"200 OK, body has a non-empty token",As expected,Pass,
+AUTH-02,Auth,Wrong password is rejected,-,admin / wrong,POST /auth with a wrong password,401 Unauthorized,"200 OK with {""reason"": ""Bad credentials""}",Fail,BUG-01
+AUTH-03,Auth,Missing credentials are rejected,-,{},POST /auth with an empty body,400 or 401,"200 OK with {""reason"": ""Bad credentials""}",Fail,BUG-01
+BK-01,Booking,List all bookings,-,-,GET /booking,"200 OK, array of {bookingid}",As expected,Pass,
+BK-02,Booking,Filter with no match returns empty list,-,firstname=NoSuchPerson_9f3a,GET /booking?firstname=NoSuchPerson_9f3a,"200 OK, []",As expected,Pass,
+BK-03,Booking,Create a valid booking,-,Valid booking (all fields),POST /booking with all required fields,"200 OK, bookingid and the same booking data returned",As expected,Pass,
+BK-04,Booking,Get created booking by ID,BK-03 done,bookingid from BK-03,GET /booking/{id},"200 OK, data equals what was sent",As expected,Pass,
+BK-05,Booking,Unknown ID returns 404,-,id=999999999,GET /booking/999999999,404 Not Found,As expected,Pass,
+BK-06,Booking,Missing required fields are rejected,-,Only firstname,POST /booking with only firstname,400 Bad Request with a clear message,500 Internal Server Error,Fail,BUG-02
+BK-07,Booking,Checkout before checkin is rejected,-,"checkin 2027-01-12, checkout 2027-01-10",POST /booking with checkout earlier than checkin,400 Bad Request,"200 OK, booking created",Fail,BUG-03
+BK-08,Booking,Negative price is rejected,-,totalprice = -100,POST /booking with a negative totalprice,400 Bad Request,"200 OK, booking created",Fail,BUG-04
+BK-09,Booking,Full update with a valid token,"BK-03 done, valid token",firstname = Updated,PUT /booking/{id} with token cookie,"200 OK, firstname is Updated",As expected,Pass,
+BK-10,Booking,Update without token is forbidden,BK-03 done,No token,PUT /booking/{id} without a token,403 Forbidden,As expected,Pass,
+BK-11,Booking,Update with an invalid token is forbidden,BK-03 done,token=invalid,PUT /booking/{id} with token=invalid,403 Forbidden,As expected,Pass,
+BK-12,Booking,Partial update changes only the given field,"BK-03 done, valid token",totalprice = 2000,PATCH /booking/{id} with token,"200 OK, only totalprice changes",As expected,Pass,
+BK-13,Booking,Delete with a valid token,"Booking exists, valid token",bookingid,"DELETE /booking/{id}, then GET it",200 or 204; GET then returns 404,201 Created; GET returns 404,Fail,BUG-05
+BK-14,Booking,Delete without token is forbidden,Booking exists,No token,DELETE /booking/{id} without a token,403 Forbidden,As expected,Pass,

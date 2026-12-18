@@ -1,23 +1,21 @@
-name: Tests
+name: API practice tests
 
 on:
   push:
   workflow_dispatch:
   schedule:
-    - cron: "0 1 * * 1"   # every Monday, to catch changes in the tested systems
+    - cron: "0 1 * * 1"   # every Monday, to catch API changes
 
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-practice
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: playwright install --with-deps chromium
-      - run: pytest -v -rxfE | tee result.txt
-        shell: bash
-      - name: Show which tests failed
-        if: failure()
-        run: grep -E "^(FAILED|ERROR) " result.txt | sed 's/^/::error::/'
+      - run: pytest -v -rx tests

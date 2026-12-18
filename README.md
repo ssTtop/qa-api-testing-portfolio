@@ -1,75 +1,94 @@
-# QA Testing Portfolio
+# My QA Testing Work
 
-**I test software to find problems before users do.** This project shows how,
-using a practice online shop and a practice hotel booking system that anyone can open.
+What I tested as a **QA Tester Intern at Next Software (May 2026)**, how I tested it,
+and how I write a test case.
 
 [อ่านภาษาไทย](README.th.md)
 
-![Tests](https://github.com/ssTtop/qa-api-testing-portfolio/actions/workflows/tests.yml/badge.svg)
+> The system belongs to a client, so its name, screens, data and test results are not here.
+> The examples are rewritten in general terms.
 
-| 39 test cases | 27 passed | 12 failed | 10 bugs reported |
-|---|---|---|---|
+## The system
 
-![The practice online shop being tested](docs/screenshots/shop.png)
+A web and mobile system where companies send in records of goods they receive and send out,
+and officers check and approve them. Different people see different things, and data arrives
+in several ways. I worked in a QA team and took part in every area below.
 
-## An example: one test from start to finish
-
-1. **Question:** What happens if a customer checks out with nothing in the cart?
-2. **Expected:** The shop stops them.
-3. **I tried it:** Open the empty cart → Checkout → fill in a name → Finish.
-4. **What happened:** The shop said "Thank you for your order!" for **$0.00**.
-5. **Result:** Failed. I wrote [a bug report](docs/bug-reports.md#bug-06-an-order-can-be-placed-with-an-empty-cart)
-   with the steps, a screenshot and why it matters, so a developer can repeat it and fix it.
-
-Every test in this project follows the same five steps.
-
-## The four kinds of testing
-
-| Kind | In plain words | Example | Cases | Failed |
-|---|---|---|---|---|
-| **Functional** | Click through each feature like a customer | Does a wrong password get refused? | 15 | 5 |
-| **End-to-end** | Do one whole journey without stopping | Log in → choose → pay → order confirmed, with the right total | 2 | 0 |
-| **API** | Skip the screen and talk to the system directly | Can a booking have a price of -100? | 18 | 7 |
-| **Unit** | Check one small piece of code alone | Is 8% tax on $39.98 equal to $3.20? | 4 | 0 |
-
-## The most important bugs
-
-| Bug | Why it matters |
-|---|---|
-| [An order can be placed with an empty cart](docs/bug-reports.md#bug-06-an-order-can-be-placed-with-an-empty-cart) | Staff receive orders with nothing in them |
-| [The next user sees the previous user's cart](docs/bug-reports.md#bug-08-the-next-user-sees-the-previous-users-cart) | Private information is visible on a shared computer |
-| [A booking can have a negative price](docs/bug-reports.md#bug-04-booking-is-created-with-a-negative-total-price) | The hotel would owe the guest money |
-
-[All 10 bug reports →](docs/bug-reports.md)
-
-## Where to look
-
-| I want to see... | Open |
-|---|---|
-| What was tested, with steps and results | [Test cases](docs/test-cases.csv) |
-| The problems found | [Bug reports](docs/bug-reports.md) |
-| What I chose to test and why | [Test plan](docs/test-plan.md) |
-| The automated tests | [tests/](tests) |
-| The API requests for Postman | [postman/](postman/restful-booker.postman_collection.json) |
-
-## How this relates to my internship
-
-As a QA tester intern I wrote test cases and tested a web system and its API, from single
-functions to end-to-end, on the dev and UAT environments. That work is confidential, so
-nothing from it is here. This project uses the same test case format on public systems.
-
-The automated tests were written with the help of an AI coding agent.
-
-## Run the tests
-
-```bash
-pip install -r requirements.txt
-playwright install chromium
-pytest -v -rx
+```mermaid
+flowchart LR
+    A[Log in] --> B[Company creates<br/>a record]
+    B --> C{Officer checks}
+    C -->|Send back| B
+    C -->|Approve| D[Quantities<br/>recorded]
+    D --> E[Reports and<br/>dashboard]
+    E --> F[Sent to<br/>other systems]
 ```
 
-The 12 failing cases show as `xfailed`, meaning "this bug is already known". If a bug gets
-fixed, its test alerts me. The tests run on GitHub after every change and every Monday.
-(WEB-11 runs three times, once for each field, so pytest counts 41 runs for 39 cases.)
+## What I tested
 
-**Tools:** Playwright, Postman, Python, pytest, GitHub Actions
+| Area | Questions I had to answer |
+|---|---|
+| **Login and permissions** | Can only the right people get in? Does each role see only its own menus? What if someone opens a page address directly, or presses Back after logging out? |
+| **Creating and approving records** | Can a record be created, sent, approved and sent back? Can it be approved twice by mistake? |
+| **Data coming in** | Is the data the same when it is typed in, imported from Excel, sent through an API, or read from a database view? |
+| **Calculations and reference tables** | Are the numbers right, with the right number of decimals? |
+| **Reports** | Do search, filters, sorting and page numbers work, alone and combined? Do the Excel and PDF files match the screen? |
+| **Dashboard** | Do the totals match the real records? |
+| **Connections to other systems** | Does all the data arrive? What happens when the other system is slow or sends an error? |
+| **Mobile app and different devices** | Does it work on phones, tablets and different browsers? |
+
+## How I tested
+
+1. **Understand the flow.** Who uses this page, what do they do first, and what should happen next?
+2. **List the scenarios.** Normal use first, then mistakes people could make.
+3. **Write the test cases.** Steps, test data and expected result, so anyone on the team can run them.
+4. **Run them.** First on the dev environment, then on UAT, the version the client checks.
+5. **Compare.** Is what happened the same as what should happen? Mark Pass or Fail and keep a screenshot.
+6. **Report.** Write an issue with the steps to repeat it, tell the developer, and test again after the fix.
+
+### Kinds of testing
+
+| Kind | In plain words | Example |
+|---|---|---|
+| **Function / unit level** | Check one function on its own | Does this calculation give the right number? |
+| **Functional** | Click through a feature like a user | Does the date filter show only those dates? |
+| **API** | Skip the screen and send data straight to the system, with Postman | What comes back if a required value is missing? |
+| **Integration** | Check that two parts agree | Is the number in the API the same as on the screen? |
+| **End-to-end** | Follow one record through the whole system | Create → approve → record quantity → see it in the report |
+
+For each feature I wrote **positive** cases (use it correctly) and **negative** cases
+(use it wrongly and expect the system to refuse).
+
+## How I write a test case
+
+| Field | Example |
+|---|---|
+| **Test ID** | TC-IMPORT-02 |
+| **Test case** | Importing a file that is not Excel is refused |
+| **Pre-condition** | Logged in as a company user, on the import window |
+| **Test steps** | 1. Click Import  2. Choose a PDF file  3. Click Confirm |
+| **Test data** | `sample.pdf` |
+| **Expected result** | 1. The file is refused  2. A message says only .xlsx is allowed  3. No record is created |
+| **Actual result** | Filled in after running it |
+| **Priority** | High |
+| **Type** | Negative |
+| **Result** | Pending → Pass or Fail |
+
+[More examples: 8 test cases and an issue report →](docs/examples.md)
+
+## Problems I learned to look for
+
+- The system says "success", but the status did not change
+- A filter works alone, but gives wrong results when combined with another
+- A button is missing for a role that should have it
+- A dropdown is empty, so the user cannot continue
+- A number shows the wrong number of decimals
+- The API and the screen show different values
+
+## Tools
+
+Google Sheets (test cases and issue log), Postman, Swagger, browser DevTools
+
+---
+
+**Also here:** [API practice](api-practice), a small project of my own on a public practice API.
