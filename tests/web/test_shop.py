@@ -21,6 +21,16 @@ def fill_details(page, first="Test", last="Tester", postcode="10330"):
     page.locator("#continue").click()
 
 
+def wait_until_settled(page):
+    """Wait before checking that something is NOT there.
+
+    Without this, the check can run before the page has finished changing
+    and pass by mistake.
+    """
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(1500)
+
+
 # ---------- Login ----------
 def test_web01_correct_login_opens_products(shop):
     expect(shop).to_have_url(re.compile("inventory.html"))
@@ -74,6 +84,7 @@ def test_web09_cart_is_private_after_logout(shop, login):
     shop.locator("#logout_sidebar_link").click()
     other = login("error_user")
     expect(other).to_have_url(re.compile("inventory.html"))
+    wait_until_settled(other)
     expect(other.locator(".shopping_cart_badge")).to_have_count(0)
 
 
@@ -110,12 +121,14 @@ def test_web13_empty_cart_cannot_be_ordered(shop):
     shop.locator("#checkout").click()
     fill_details(shop)
     shop.locator("#finish").click()
+    wait_until_settled(shop)
     expect(shop.get_by_text("Thank you for your order!")).to_have_count(0)
 
 
 @known_bug("BUG-10: the thank-you page opens without placing an order")
 def test_web14_thank_you_page_needs_an_order(shop):
     shop.goto(SHOP + "checkout-complete.html")
+    wait_until_settled(shop)
     expect(shop.get_by_text("Thank you for your order!")).to_have_count(0)
 
 
