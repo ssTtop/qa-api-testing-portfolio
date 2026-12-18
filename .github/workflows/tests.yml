@@ -16,4 +16,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
-      - run: pytest -v -rx
+      - run: pytest -v -rxfE | tee result.txt
+        shell: bash
+      - name: Show which tests failed
+        if: failure()
+        run: grep -E "^(FAILED|ERROR) " result.txt | sed 's/^/::error::/'
