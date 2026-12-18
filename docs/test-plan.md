@@ -1,46 +1,32 @@
-# Test Plan: Restful Booker API
+# Test Plan
 
-## 1. Objective
-Check that the booking API works correctly for normal use, rejects invalid input,
-and protects write operations with authentication.
-
-## 2. System under test
-[Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public
-REST API made for practising API testing. It is reset regularly and contains
-intentional defects.
-
-## 3. Scope
-
-| In scope | Out of scope |
+## What is tested
+| System | What it is |
 |---|---|
-| `GET /ping` health check | Performance and load testing |
-| `POST /auth` token creation | Security testing beyond token checks |
-| `GET`, `POST`, `PUT`, `PATCH`, `DELETE` on `/booking` | UI testing (the API has no UI) |
-| Status codes, response body, data validation | XML request and response formats |
+| [Swag Labs](https://www.saucedemo.com/) | A practice online shop: log in, choose products, pay |
+| [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html) | A practice hotel booking API |
 
-## 4. Approach
-- **Test design:** equivalence partitioning and boundary values for input data
-  (dates, price, required fields), plus positive and negative cases for each endpoint.
-- **Test levels:** each endpoint on its own (functional), then the full booking
-  flow end to end: authenticate → create → read → update → delete → confirm deleted.
-- **Tools:** Postman for exploratory and manual runs; pytest + requests for the
-  automated regression suite; GitHub Actions runs the suite on every push and weekly.
-- **Expected results come from the requirement, not from current behaviour.**
-  A test that fails because of a known defect is marked as an expected failure
-  with its bug ID, so the suite alerts us if the defect is fixed or a new one appears.
+Both are public and made for testing practice, so some bugs may be there on purpose.
 
-## 5. Test data
-Each test creates its own booking and deletes it afterwards, so tests do not depend
-on data that other users of the public API may change.
+## What is checked
+| Kind of test | Question it answers |
+|---|---|
+| Functional (website) | Does each button, form and page work? |
+| End-to-end | Can a customer finish the whole purchase? |
+| API | Does the system behind the screen accept good data and refuse bad data? |
+| Unit | Does one small piece of code give the right answer? |
 
-## 6. Entry and exit criteria
-- **Entry:** `GET /ping` responds and valid credentials return a token.
-- **Exit:** all test cases run; every failure is logged as a bug with steps to
-  reproduce, severity and priority.
+Not checked: speed under heavy use, security attacks, and real payments.
 
-## 7. Deliverables
-- [Test cases](test-cases.csv) with expected and actual results
-- [Bug reports](bug-reports.md)
-- [Traceability matrix](traceability-matrix.md)
-- [Postman collection](../postman/restful-booker.postman_collection.json)
-- [Automated tests](../tests/test_booking_api.py)
+## How cases are chosen
+- **Positive:** use the system correctly and expect it to work.
+- **Negative:** use it wrongly (wrong password, empty field, negative price) and expect it to refuse.
+- **Expected results come from what a user should get**, not from what the system does today.
+
+## Priority
+- **High:** customers cannot buy, or data is wrong or exposed.
+- **Medium:** a feature works badly, but there is a way around it.
+- **Low:** small or cosmetic.
+
+## Finished when
+Every case has been run, and every failure has a bug report with steps to repeat it.

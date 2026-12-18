@@ -1,19 +1,40 @@
-﻿Test Case ID,Module,Test Title,Preconditions,Test Data,Steps,Expected Result,Actual Result,Status,Bug ID
-HC-01,Health,Health check returns OK,API is up,-,GET /ping,200 OK,201 Created,Fail,BUG-05
-AUTH-01,Auth,Valid credentials return a token,-,admin / password123,POST /auth with valid username and password,"200 OK, body has a non-empty token",As expected,Pass,
-AUTH-02,Auth,Wrong password is rejected,-,admin / wrong,POST /auth with a wrong password,401 Unauthorized,"200 OK with {""reason"": ""Bad credentials""}",Fail,BUG-01
-AUTH-03,Auth,Missing credentials are rejected,-,{},POST /auth with an empty body,400 or 401,"200 OK with {""reason"": ""Bad credentials""}",Fail,BUG-01
-BK-01,Booking,List all bookings,-,-,GET /booking,"200 OK, array of {bookingid}",As expected,Pass,
-BK-02,Booking,Filter with no match returns empty list,-,firstname=NoSuchPerson_9f3a,GET /booking?firstname=NoSuchPerson_9f3a,"200 OK, []",As expected,Pass,
-BK-03,Booking,Create a valid booking,-,Valid booking (all fields),POST /booking with all required fields,"200 OK, bookingid and the same booking data returned",As expected,Pass,
-BK-04,Booking,Get created booking by ID,BK-03 done,bookingid from BK-03,GET /booking/{id},"200 OK, data equals what was sent",As expected,Pass,
-BK-05,Booking,Unknown ID returns 404,-,id=999999999,GET /booking/999999999,404 Not Found,As expected,Pass,
-BK-06,Booking,Missing required fields are rejected,-,Only firstname,POST /booking with only firstname,400 Bad Request with a clear message,500 Internal Server Error,Fail,BUG-02
-BK-07,Booking,Checkout before checkin is rejected,-,"checkin 2027-01-12, checkout 2027-01-10",POST /booking with checkout earlier than checkin,400 Bad Request,"200 OK, booking created",Fail,BUG-03
-BK-08,Booking,Negative price is rejected,-,totalprice = -100,POST /booking with a negative totalprice,400 Bad Request,"200 OK, booking created",Fail,BUG-04
-BK-09,Booking,Full update with a valid token,"BK-03 done, valid token",firstname = Updated,PUT /booking/{id} with token cookie,"200 OK, firstname is Updated",As expected,Pass,
-BK-10,Booking,Update without token is forbidden,BK-03 done,No token,PUT /booking/{id} without a token,403 Forbidden,As expected,Pass,
-BK-11,Booking,Update with an invalid token is forbidden,BK-03 done,token=invalid,PUT /booking/{id} with token=invalid,403 Forbidden,As expected,Pass,
-BK-12,Booking,Partial update changes only the given field,"BK-03 done, valid token",totalprice = 2000,PATCH /booking/{id} with token,"200 OK, only totalprice changes",As expected,Pass,
-BK-13,Booking,Delete with a valid token,"Booking exists, valid token",bookingid,"DELETE /booking/{id}, then GET it",200 or 204; GET then returns 404,201 Created; GET returns 404,Fail,BUG-05
-BK-14,Booking,Delete without token is forbidden,Booking exists,No token,DELETE /booking/{id} without a token,403 Forbidden,As expected,Pass,
+﻿Test ID,Kind of test,Feature,Test Case,Pre-condition,Test Steps,Test Data,Expected Result,Actual Result,Priority,Type,Result,Bug ID
+WEB-01,Functional (website),Login,Correct login opens the product page,On the login page,1. Type username and password 2. Click Login,standard_user,Product page opens with 6 products,As expected,High,Positive,Pass,
+WEB-02,Functional (website),Login,Wrong password is refused,On the login page,1. Type a wrong password 2. Click Login,password: wrong,Stays on login page and shows an error message,As expected,High,Negative,Pass,
+WEB-03,Functional (website),Login,Empty form asks for a username,On the login page,1. Leave both fields empty 2. Click Login,-,"""Username is required"" is shown",As expected,Medium,Negative,Pass,
+WEB-04,Functional (website),Login,Locked account is refused,On the login page,1. Log in with a locked account,locked_out_user,"""This user has been locked out"" is shown",As expected,High,Negative,Pass,
+WEB-05,Functional (website),Login,Product page cannot be opened without login,Not logged in,1. Open the product page address directly,/inventory.html,Sent back to login with an error message,As expected,High,Negative,Pass,
+WEB-06,Functional (website),Products,"Sort by price, low to high",Logged in as standard_user,1. Open the sort menu 2. Choose Price (low to high),-,6 products in rising price order,As expected,Medium,Positive,Pass,
+WEB-07,Functional (website),Products,Clicking a product opens its page,Logged in as standard_user,"1. Click ""Sauce Labs Backpack""",-,Product page shows the same name and $29.99,As expected,Medium,Positive,Pass,
+WEB-08,Functional (website),Cart,Cart number changes when adding and removing,Logged in as standard_user,1. Add two products 2. Remove one,"Backpack, Bike Light","Number on the cart shows 2, then 1",As expected,High,Positive,Pass,
+WEB-09,Functional (website),Cart,Cart is private after logout,Logged in as standard_user,1. Add a product 2. Log out 3. Log in as another user on the same browser,"standard_user, then error_user",Second user has an empty cart,Second user sees the first user's product,High,Negative,Fail,BUG-08
+WEB-10,Functional (website),Cart,Reset clears the cart and the buttons,Logged in as standard_user,1. Add a product 2. Open the menu 3. Click Reset App State,Backpack,"Cart is empty and the button says ""Add to cart""","Cart is empty but the button still says ""Remove""",Low,Positive,Fail,BUG-09
+WEB-11,Functional (website),Checkout,Each missing detail shows its own message,"Logged in, one product in the cart, on the customer details form",1. Leave one field empty 2. Click Continue 3. Repeat for each field,"First name, last name, postal code",A message names the missing field,As expected,High,Negative,Pass,
+WEB-12,Functional (website),Checkout,Invalid details are refused,"Logged in, one product in the cart, on the customer details form",1. Type only spaces as the names 2. Type symbols as the postal code 3. Click Continue,"""   "", ""   "", abc!@#",An error message is shown,"Accepted, moves to the next page",Medium,Negative,Fail,BUG-07
+WEB-13,Functional (website),Checkout,Empty cart cannot be ordered,"Logged in as standard_user, cart is empty",1. Open the cart 2. Click Checkout 3. Fill in details 4. Click Finish,"Test, Tester, 10330",The shop stops the order,Order is placed for $0.00,High,Negative,Fail,BUG-06
+WEB-14,Functional (website),Checkout,Thank-you page needs an order,Logged in as standard_user,1. Open the thank-you page address directly,/checkout-complete.html,Page is not shown without an order,"""Thank you for your order!"" is shown",Medium,Negative,Fail,BUG-10
+WEB-15,Functional (website),Phone screen,Product page fits a phone,Logged in as standard_user,1. Change the screen to phone size,390 x 844,Nothing is cut off at the side,As expected,Medium,Positive,Pass,
+E2E-01,End-to-end,Buying,Customer buys two products,On the login page,1. Log in 2. Add two products 3. Check the cart 4. Fill in details 5. Check the total 6. Finish,"Backpack $29.99, Bike Light $9.99","Tax $3.20, total $43.18, order confirmed, cart empty",As expected,High,Positive,Pass,
+E2E-02,End-to-end,Buying,Customer cancels and keeps the cart,"Logged in, one product in the cart, on the customer details form",1. Click Cancel,Backpack,"Back to the cart, product still there",As expected,Medium,Positive,Pass,
+HC-01,API,Booking API,Health check returns OK,API is up,GET /ping,-,200 OK,201 Created,Low,Positive,Fail,BUG-05
+AUTH-01,API,Booking API,Valid credentials return a token,-,POST /auth with valid username and password,admin / password123,"200 OK, body has a non-empty token",As expected,High,Positive,Pass,
+AUTH-02,API,Booking API,Wrong password is rejected,-,POST /auth with a wrong password,admin / wrong,401 Unauthorized,"200 OK with {""reason"": ""Bad credentials""}",High,Negative,Fail,BUG-01
+AUTH-03,API,Booking API,Missing credentials are rejected,-,POST /auth with an empty body,{},400 or 401,"200 OK with {""reason"": ""Bad credentials""}",High,Negative,Fail,BUG-01
+BK-01,API,Booking API,List all bookings,-,GET /booking,-,"200 OK, array of {bookingid}",As expected,Medium,Positive,Pass,
+BK-02,API,Booking API,Filter with no match returns empty list,-,GET /booking?firstname=NoSuchPerson_9f3a,firstname=NoSuchPerson_9f3a,"200 OK, []",As expected,Medium,Negative,Pass,
+BK-03,API,Booking API,Create a valid booking,-,POST /booking with all required fields,Valid booking (all fields),"200 OK, bookingid and the same booking data returned",As expected,High,Positive,Pass,
+BK-04,API,Booking API,Get created booking by ID,BK-03 done,GET /booking/{id},bookingid from BK-03,"200 OK, data equals what was sent",As expected,High,Positive,Pass,
+BK-05,API,Booking API,Unknown ID returns 404,-,GET /booking/999999999,id=999999999,404 Not Found,As expected,High,Negative,Pass,
+BK-06,API,Booking API,Missing required fields are rejected,-,POST /booking with only firstname,Only firstname,400 Bad Request with a clear message,500 Internal Server Error,High,Negative,Fail,BUG-02
+BK-07,API,Booking API,Checkout before checkin is rejected,-,POST /booking with checkout earlier than checkin,"checkin 2027-01-12, checkout 2027-01-10",400 Bad Request,"200 OK, booking created",Medium,Negative,Fail,BUG-03
+BK-08,API,Booking API,Negative price is rejected,-,POST /booking with a negative totalprice,totalprice = -100,400 Bad Request,"200 OK, booking created",Medium,Negative,Fail,BUG-04
+BK-09,API,Booking API,Full update with a valid token,"BK-03 done, valid token",PUT /booking/{id} with token cookie,firstname = Updated,"200 OK, firstname is Updated",As expected,High,Positive,Pass,
+BK-10,API,Booking API,Update without token is forbidden,BK-03 done,PUT /booking/{id} without a token,No token,403 Forbidden,As expected,High,Negative,Pass,
+BK-11,API,Booking API,Update with an invalid token is forbidden,BK-03 done,PUT /booking/{id} with token=invalid,token=invalid,403 Forbidden,As expected,High,Negative,Pass,
+BK-12,API,Booking API,Partial update changes only the given field,"BK-03 done, valid token",PATCH /booking/{id} with token,totalprice = 2000,"200 OK, only totalprice changes",As expected,Medium,Positive,Pass,
+BK-13,API,Booking API,Delete with a valid token,"Booking exists, valid token","DELETE /booking/{id}, then GET it",bookingid,200 or 204; GET then returns 404,201 Created; GET returns 404,Low,Positive,Fail,BUG-05
+BK-14,API,Booking API,Delete without token is forbidden,Booking exists,DELETE /booking/{id} without a token,No token,403 Forbidden,As expected,High,Negative,Pass,
+UNIT-01,Unit,Price calculator,Adds prices and 8% tax,-,Run the calculator,29.99 + 9.99,39.98 + 3.20 tax = 43.18,As expected,High,Positive,Pass,
+UNIT-02,Unit,Price calculator,Empty order costs nothing,-,Run the calculator,No products,0,As expected,Medium,Positive,Pass,
+UNIT-03,Unit,Price calculator,Half a cent rounds up,-,Run the calculator,0.0625,Tax is 0.01,As expected,Medium,Positive,Pass,
+UNIT-04,Unit,Price calculator,Negative price is refused,-,Run the calculator,-1,The calculator reports an error,As expected,Medium,Negative,Pass,
