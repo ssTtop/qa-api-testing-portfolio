@@ -5,7 +5,7 @@ and how I write a test case.
 
 [อ่านภาษาไทย](README.th.md)
 
-> The system belongs to a client, so its name, screens, data and test results are not here.
+> The system belongs to a client, so its name, readable screens, data and test results are not here.
 > The examples are rewritten in general terms.
 
 ## The system
